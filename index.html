@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0b12">
+<title>حسن خالد | تصوير وتعديل الصور</title>
+<meta name="description" content="برنامج حسن خالد للتصوير وتعديل الصور - إعداد وفكرة خديجة خالد">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0b12'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23e6b95c' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23e6b95c'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0d0b12;
+    --bg2:#141020;
+    --panel:#1a1626;
+    --panel2:#221c31;
+    --line:#312a44;
+    --gold:#e6b95c;
+    --gold-soft:#f2d59a;
+    --text:#f6f1e8;
+    --muted:#a79fb8;
+    --danger:#e2695f;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:radial-gradient(120% 80% at 50% 0%, #1b1529 0%, var(--bg) 55%, #08070c 100%);
+    color:var(--text);
+    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,-apple-system,sans-serif;
+    overflow:hidden;
+  }
+  #app{
+    position:relative;
+    width:100%;
+    max-width:520px;
+    height:100dvh;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    background:linear-gradient(180deg,#120f1c 0%, #0b0910 100%);
+  }
+  @media (min-width:560px){
+    body{display:flex;align-items:center;justify-content:center}
+    #app{height:min(920px,100dvh);border:1px solid var(--line);border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  }
+  .screen{position:absolute;inset:0;display:none;flex-direction:column}
+  .screen.active{display:flex}
+
+  /* ---------- splash ---------- */
+  #splash{
+    align-items:center;justify-content:center;
+    text-align:center;
+    padding:32px 26px;
+    background:
+      radial-gradient(60% 45% at 50% 18%, rgba(230,185,92,.16), transparent 70%),
+      radial-gradient(70% 50% at 50% 100%, rgba(120,80,200,.18), transparent 70%),
+      linear-gradient(180deg,#15101f,#0a0810);
+  }
+  .splash-mark{
+    width:104px;height:104px;border-radius:50%;
+    display:grid;place-items:center;
+    border:1px solid rgba(230,185,92,.5);
+    background:radial-gradient(circle at 50% 35%, rgba(230,185,92,.18), transparent 70%);
+    box-shadow:0 0 60px rgba(230,185,92,.18) inset, 0 0 40px rgba(230,185,92,.08);
+    margin-bottom:22px;
+    animation:pop .7s ease both;
+  }
+  .splash-mark svg{width:52px;height:52px;stroke:var(--gold);fill:none;stroke-width:2}
+  .splash-title{
+    font-size:38px;font-weight:800;letter-spacing:.5px;margin:0 0 6px;
+    background:linear-gradient(180deg,#fff8e8,#e6b95c);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:rise .6s .1s ease both;
+  }
+  .splash-sub{color:var(--muted);font-size:15px;margin:0 0 34px;animation:rise .6s .18s ease both}
+  .welcome-card{
+    width:100%;border:1px solid var(--line);border-radius:var(--radius);
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+    padding:22px 18px;animation:rise .6s .26s ease both;
+  }
+  .welcome-line{font-size:20px;font-weight:700;margin:0 0 12px;line-height:1.6}
+  .welcome-line span{color:var(--gold-soft)}
+  .credit{
+    font-size:14px;color:var(--muted);margin:0;line-height:1.7;
+    padding-top:12px;border-top:1px dashed var(--line);
+  }
+  .credit b{color:var(--gold-soft);font-weight:700}
+  .btn{
+    appearance:none;border:0;cursor:pointer;font-family:inherit;
+    border-radius:14px;font-size:16px;font-weight:700;
+    padding:15px 20px;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    transition:transform .12s ease, filter .2s ease;
+  }
+  .btn:active{transform:scale(.975)}
+  .btn-gold{background:linear-gradient(180deg,#f0cd85,#d9a641);color:#241a06;box-shadow:0 10px 24px rgba(217,166,65,.22)}
+  .btn-ghost{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+  .btn-block{width:100%}
+  .splash-cta{margin-top:26px;width:100%;animation:rise .6s .34s ease both}
+
+  /* ---------- home ---------- */
+  #home{padding:26px 20px calc(22px + env(safe-area-inset-bottom));overflow-y:auto}
+  .home-top{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+  .home-logo{
+    width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+    border:1px solid rgba(230,185,92,.45);background:rgba(230,185,92,.08)
+  }
+  .home-logo svg{width:24px;height:24px;stroke:var(--gold);fill:none;stroke-width:2}
+  .home-name{font-size:19px;font-weight:800;margin:0}
+  .home-tag{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+  .big-card{
+    position:relative;width:100%;border:1px solid var(--line);border-radius:22px;
+    padding:22px 20px;margin-bottom:14px;text-align:right;cursor:pointer;
+    background:linear-gradient(140deg,#221a33,#15111f 70%);
+    color:var(--text);font-family:inherit;overflow:hidden;
+  }
+  .big-card:active{transform:scale(.99)}
+  .big-card.primary{background:linear-gradient(140deg,#3a2a12,#1d1622 75%);border-color:rgba(230,185,92,.35)}
+  .big-card .bc-ico{
+    width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:16px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)
+  }
+  .big-card.primary .bc-ico{background:rgba(230,185,92,.14);border-color:rgba(230,185,92,.3)}
+  .big-card .bc-ico svg{width:26px;height:26px;stroke:var(--gold-soft);fill:none;stroke-width:1.8}
+  .big-card h2{font-size:19px;margin:0 0 6px;font-weight:800}
+  .big-card p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.6}
+  .home-foot{margin-top:auto;padding-top:18px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.8}
+  .home-foot b{color:var(--gold-soft)}
+
+  /* ---------- camera ---------- */
+  #camera{background:#000}
+  .cam-stage{position:relative;flex:1;overflow:hidden;background:#000}
+  #camVideo{width:100%;height:100%;object-fit:cover;display:block}
+  .cam-top{
+    position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;
+    padding:calc(14px + env(safe-area-inset-top)) 16px 14px;
+    background:linear-gradient(180deg,rgba(0,0,0,.65),transparent)
+  }
+  .cam-bar{
+    position:absolute;bottom:0;left:0;right:0;
+    padding:18px 24px calc(26px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    background:linear-gradient(0deg,rgba(0,0,0,.8),transparent)
+  }
+  .cam-title{font-size:14px;color:#e9e2d4;opacity:.9}
+  .icon-btn{
+    width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);
+    background:rgba(20,16,28,.6);display:grid;place-items:center;cursor:pointer;color:#fff
+  }
+  .icon-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9}
+  .shutter{
+    width:74px;height:74px;border-radius:50%;border:4px solid rgba(255,255,255,.85);
+    background:rgba(255,255,255,.16);cursor:pointer;position:relative;flex:0 0 auto
+  }
+  .shutter:active{background:rgba(255,255,255,.4)}
+  .shutter::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff;opacity:.9}
+  .cam-hint{position:absolute;left:0;right:0;bottom:110px;text-align:center;color:#cfc7b8;font-size:12.5px;opacity:.8}
+
+  /* ---------- editor ---------- */
+  #editor{background:linear-gradient(180deg,#100d18,#0a0810)}
+  .ed-top{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid rgba(255,255,255,.06)
+  }
+  .ed-top h3{font-size:15px;margin:0;font-weight:700;color:#efe8db}
+  .ed-stage{
+    position:relative;flex:1;min-height:0;display:grid;place-items:center;padding:12px;
+    background:
+      linear-gradient(45deg,#131019 25%,transparent 25%,transparent 75%,#131019 75%) 0 0/22px 22px,
+      linear-gradient(45deg,#131019 25%,#0f0c15 25%,#0f0c15 75%,#131019 75%) 11px 11px/22px 22px;
+  }
+  #preview{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.55);touch-action:none}
+  .ed-tools{background:var(--bg2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs{display:flex;gap:6px;padding:10px 12px 0;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;border:1px solid transparent;background:transparent;color:var(--muted);
+    font-family:inherit;font-size:13.5px;font-weight:700;padding:9px 14px;border-radius:11px;cursor:pointer
+  }
+  .tab.on{background:rgba(230,185,92,.13);border-color:rgba(230,185,92,.35);color:var(--gold-soft)}
+  .panes{padding:12px 14px 14px;max-height:38dvh;overflow-y:auto}
+  .pane{display:none}
+  .pane.on{display:block}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line);background:var(--panel);color:var(--text);font-family:inherit;
+    font-size:13px;font-weight:600;padding:9px 14px;border-radius:11px;cursor:pointer
+  }
+  .chip.on{border-color:rgba(230,185,92,.6);background:rgba(230,185,92,.14);color:var(--gold-soft)}
+  .slider-row{margin-bottom:14px}
+  .slider-row:last-child{margin-bottom:0}
+  .slider-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px;color:#ded6c8}
+  .slider-head b{color:var(--gold-soft);font-variant-numeric:tabular-nums}
+  input[type=range]{
+    -webkit-appearance:none;width:100%;height:26px;background:transparent;margin:0;cursor:pointer
+  }
+  input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:4px;background:linear-gradient(90deg,#4a3d63,#312a44)}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:22px;height:22px;border-radius:50%;margin-top:-9px;
+    background:linear-gradient(180deg,#f4d79f,#d9a641);border:2px solid #1a1426;box-shadow:0 2px 8px rgba(0,0,0,.5)
+  }
+  input[type=range]::-moz-range-track{height:5px;border-radius:4px;background:#312a44}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid #1a1426;border-radius:50%;background:#e6b95c}
+  .ed-actions{
+    display:flex;gap:10px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);background:#120e1b
+  }
+  .ed-actions .btn{flex:1;padding:14px 10px;font-size:15px}
+  .txt-input{
+    width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text);
+    font-family:inherit;font-size:15px;padding:13px 14px;margin-bottom:12px
+  }
+  .txt-input:focus{outline:none;border-color:rgba(230,185,92,.5)}
+  .swatches{display:flex;gap:10px}
+  .sw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);cursor:pointer}
+  .sw.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(230,185,92,.2)}
+  .note{font-size:12px;color:var(--muted);line-height:1.7;margin:10px 0 0}
+  .hold-btn{
+    position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+    background:rgba(12,10,18,.8);border:1px solid rgba(255,255,255,.16);color:#e9e2d4;
+    font-family:inherit;font-size:12px;padding:8px 14px;border-radius:999px;cursor:pointer
+  }
+  .toast{
+    position:fixed;bottom:calc(26px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);
+    background:#efe6d3;color:#20180a;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:.25s ease;z-index:50;max-width:88%;text-align:center
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- splash -->
+  <section id="splash" class="screen active">
+    <div class="splash-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>
+    </div>
+    <h1 class="splash-title">حسن خالد</h1>
+    <p class="splash-sub">برنامج التصوير وتعديل الصور</p>
+    <div class="welcome-card">
+      <p class="welcome-line">أهلا بيك في برنامج <span>حسن خالد</span></p>
+      <p class="credit">إعداد وفكرة <b>خديجة خالد</b></p>
+    </div>
+    <button class="btn btn-gold splash-cta" id="startBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      ابدأ التصوير
+    </button>
+  </section>
+
+  <!-- home -->
+  <section id="home" class="screen">
+    <div class="home-top">
+      <div class="home-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/></svg>
+      </div>
+      <div>
+        <p class="home-name">حسن خالد</p>
+        <p class="home-tag">تصوير وتعديل الصور</p>
+      </div>
+    </div>
+
+    <button class="big-card primary" id="openCam">
+      <div class="bc-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.9l1.2-1.8h6.8L16.6 6h1.9A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg>
+      </div>
+      <h2>افتح الكاميرا وصوّر</h2>
+      <p>صوّر بالكاميرا الخلفية أو الأمامية وعدّل الصورة على طول</p>
+    </button>
+
+    <button class="big-card" id="openGallery">
+      <div class="bc-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.6" cy="10" r="1.6"/><path d="M3.6 17.4 9 12.6l3.4 3 2.6-2.2 5.4 4"/></svg>
+      </div>
+      <h2>اختار صورة من جهازك</h2>
+      <p>عدّل أي صورة عندك في المعرض بالفلاتر والقص والإطار</p>
+    </button>
+
+    <div class="home-foot">
+      إعداد وفكرة <b>خديجة خالد</b><br>
+      كل التعديلات تتم داخل جهازك، وصورك ما تطلعش من عندك.
+    </div>
+  </section>
+
+  <!-- camera -->
+  <section id="camera" class="screen">
+    <div class="cam-stage">
+      <video id="camVideo" playsinline autoplay muted></video>
+      <div class="cam-top">
+        <button class="icon-btn" id="camClose" aria-label="رجوع">
+          <svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="cam-title">كاميرا حسن خالد</span>
+        <button class="icon-btn" id="camFlip" aria-label="تبديل الكاميرا">
+          <svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M4 9a8 8 0 0 1 13.2-3.4L20 8"/><path d="M20 4v4h-4"/><path d="M20 15a8 8 0 0 1-13.2 3.4L4 16"/><path d="M4 20v-4h4"/></svg>
+        </button>
+      </div>
+      <div class="cam-hint" id="camHint">وجّه الكاميرا واضغط الزر الأبيض</div>
+      <div class="cam-bar">
+        <button class="icon-btn" id="camLibrary" aria-label="من المعرض">
+          <svg viewBox="0 0 24 24" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3.6 17.4 9 12.6l3.4 3 2.6-2.2 5.4 4"/></svg>
+        </button>
+        <button class="shutter" id="shutter" aria-label="التقاط صورة"></button>
+        <button class="icon-btn" id="camToEdit" aria-label="تعديل صورة">
+          <svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13.5 6.5 17.5 10.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- editor -->
+  <section id="editor" class="screen">
+    <div class="ed-top">
+      <button class="icon-btn" id="edBack" aria-label="رجوع" style="background:transparent">
+        <svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h3>تعديل الصورة</h3>
+      <button class="icon-btn" id="edReset" aria-label="إرجاع" style="background:transparent">
+        <svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg>
+      </button>
+    </div>
+
+    <div class="ed-stage" id="edStage">
+      <canvas id="preview"></canvas>
+      <button class="hold-btn" id="holdBtn">اضغط باستمرار للمقارنة</button>
+    </div>
+
+    <div class="ed-tools">
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-pane="presets">فلاتر</button>
+        <button class="tab" data-pane="adjust">تعديل</button>
+        <button class="tab" data-pane="crop">قص ودوران</button>
+        <button class="tab" data-pane="frame">إطار</button>
+        <button class="tab" data-pane="text">نص</button>
+      </div>
+      <div class="panes">
+        <div class="pane on" id="pane-presets"><div class="chips" id="presetChips"></div></div>
+
+        <div class="pane" id="pane-adjust">
+          <div class="slider-row"><div class="slider-head"><span>السطوع</span><b id="vBright">0</b></div><input type="range" id="bright" min="-50" max="50" value="0"></div>
+          <div class="slider-row"><div class="slider-head"><span>التباين</span><b id="vContrast">0</b></div><input type="range" id="contrast" min="-50" max="50" value="0"></div>
+          <div class="slider-row"><div class="slider-head"><span>التشبع</span><b id="vSat">0</b></div><input type="range" id="sat" min="-60" max="60" value="0"></div>
+          <div class="slider-row"><div class="slider-head"><span>الدفء</span><b id="vWarm">0</b></div><input type="range" id="warm" min="-50" max="50" value="0"></div>
+          <div class="slider-row"><div class="slider-head"><span>الوضوح</span><b id="vSharp">0</b></div><input type="range" id="sharp" min="0" max="60" value="0"></div>
+        </div>
+
+        <div class="pane" id="pane-crop">
+          <div class="chips" id="ratioChips">
+            <button class="chip on" data-ratio="0">بدون قص</button>
+            <button class="chip" data-ratio="1">مربع 1:1</button>
+            <button class="chip" data-ratio="0.8">4:5</button>
+            <button class="chip" data-ratio="0.5625">9:16</button>
+            <button class="chip" data-ratio="1.7778">16:9</button>
+          </div>
+          <div class="chips" style="margin-top:10px">
+            <button class="chip" id="rotL">دوران ↺</button>
+            <button class="chip" id="rotR">دوران ↻</button>
+            <button class="chip" id="flipH">قلب أفقي</button>
+            <button class="chip" id="flipV">قلب رأسي</button>
+          </div>
+        </div>
+
+        <div class="pane" id="pane-frame">
+          <div class="chips" id="frameChips">
+            <button class="chip on" data-frame="none">بدون إطار</button>
+            <button class="chip" data-frame="white">إطار أبيض</button>
+            <button class="chip" data-frame="black">إطار أسود</button>
+            <button class="chip" data-frame="gold">إطار ذهبي</button>
+            <button class="chip" data-frame="polaroid">بولارويد</button>
+          </div>
+          <p class="note">الإطار بيتضاف على الصورة وقت الحفظ كمان.</p>
+        </div>
+
+        <div class="pane" id="pane-text">
+          <input class="txt-input" id="textInput" type="text" maxlength="60" placeholder="اكتب الكلام اللي تحبه على الصورة">
+          <div class="slider-row"><div class="slider-head"><span>حجم الخط</span><b id="vSize">6</b></div><input type="range" id="textSize" min="3" max="14" value="6"></div>
+          <div class="chips" id="posChips">
+            <button class="chip on" data-pos="bottom">تحت</button>
+            <button class="chip" data-pos="middle">وسط</button>
+            <button class="chip" data-pos="top">فوق</button>
+          </div>
+          <div class="swatches" style="margin-top:12px" id="colorSwatches">
+            <button class="sw on" data-color="#ffffff" style="background:#ffffff" aria-label="أبيض"></button>
+            <button class="sw" data-color="#000000" style="background:#000000" aria-label="أسود"></button>
+            <button class="sw" data-color="#e6b95c" style="background:#e6b95c" aria-label="ذهبي"></button>
+            <button class="sw" data-color="#e2695f" style="background:#e2695f" aria-label="أحمر"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ed-actions">
+      <button class="btn btn-ghost" id="shareBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+        مشاركة
+      </button>
+      <button class="btn btn-gold" id="saveBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12"/><path d="M7.5 11.5 12 16l4.5-4.5"/><path d="M5 20h14"/></svg>
+        حفظ الصورة
+      </button>
+    </div>
+  </section>
+
+  <input type="file" id="fileInput" accept="image/*" hidden>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var screens = { splash:$('splash'), home:$('home'), camera:$('camera'), editor:$('editor') };
+  function show(name){
+    Object.keys(screens).forEach(function(k){ screens[k].classList.toggle('active', k===name); });
+    if(name!=='camera') stopCamera();
+  }
+
+  var toastTimer;
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+  }
+
+  /* ---------------- state ---------------- */
+  var DEFAULTS = {
+    preset:'none', bright:0, contrast:0, sat:0, warm:0, sharp:0,
+    ratio:0, rotate:0, flipH:false, flipV:false,
+    frame:'none', text:'', textSize:6, textPos:'bottom', textColor:'#ffffff'
+  };
+  var s = Object.assign({}, DEFAULTS);
+  var base = null;          // source canvas (full resolution)
+  var preview = $('preview');
+  var pctx = preview.getContext('2d');
+  var holding = false;
+
+  var PRESETS = [
+    {id:'none',    name:'أصلي',        f:{}},
+    {id:'bright',  name:'مشرق',        f:{bright:12, contrast:6, sat:8}},
+    {id:'warm',    name:'دافئ',        f:{warm:26, bright:4, sat:6}},
+    {id:'cool',    name:'بارد',        f:{warm:-26, contrast:6, sat:2}},
+    {id:'vivid',   name:'حيوي',        f:{sat:34, contrast:12, bright:3}},
+    {id:'film',    name:'سينمائي',     f:{contrast:16, sat:-14, warm:10, bright:-4}},
+    {id:'bw',      name:'أبيض وأسود',  f:{sat:-100, contrast:12}},
+    {id:'soft',    name:'ناعم',        f:{contrast:-10, bright:8, sat:-6}},
+    {id:'night',   name:'ليلي',        f:{bright:-8, contrast:14, sat:-6, warm:-8}},
+    {id:'vintage', name:'كلاسيك',      f:{warm:30, sat:-22, contrast:-6, bright:5}}
+  ];
+
+  /* ---------------- filters ---------------- */
+  function filterString(st){
+    var parts = [];
+    var b = st.bright, c = st.contrast, sa = st.sat, w = st.warm;
+    parts.push('brightness(' + (1 + b/100) + ')');
+    parts.push('contrast(' + (1 + c/100) + ')');
+    parts.push('saturate(' + Math.max(0, 1 + sa/100) + ')');
+    if(w > 0){ parts.push('sepia(' + (w/140) + ')'); parts.push('saturate(' + (1 + w/220) + ')'); }
+    else if(w < 0){ parts.push('hue-rotate(' + (w/6) + 'deg)'); }
+    return parts.join(' ');
+  }
+
+  /* ---------------- geometry ---------------- */
+  function cropRect(srcW, srcH, ratio){
+    if(!ratio) return {x:0, y:0, w:srcW, h:srcH};
+    var cur = srcW / srcH;
+    if(cur > ratio){          // too wide -> trim width
+      var w = srcH * ratio;
+      return {x:(srcW - w)/2, y:0, w:w, h:srcH};
+    } else {                  // too tall -> trim height
+      var h = srcW / ratio;
+      return {x:0, y:(srcH - h)/2, w:srcW, h:h};
+    }
+  }
+  function outSize(srcW, srcH, ratio, rotate){
+    var r = cropRect(srcW, srcH, ratio);
+    var w = Math.round(r.w), h = Math.round(r.h);
+    if(rotate === 90 || rotate === 270){ var t = w; w = h; h = t; }
+    return {w:w, h:h, rect:r};
+  }
+
+  /* ---------------- drawing ---------------- */
+  function drawScene(ctx, src, srcW, srcH, st, scale){
+    var dim = outSize(srcW, srcH, st.ratio, st.rotate);
+    var W = dim.w, H = dim.h;
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    ctx.translate(W/2, H/2);
+    ctx.rotate(st.rotate * Math.PI / 180);
+    ctx.scale(st.flipH ? -1 : 1, st.flipV ? -1 : 1);
+    var drawW, drawH;
+    if(st.rotate === 90 || st.rotate === 270){ drawW = H; drawH = W; }
+    else { drawW = W; drawH = H; }
+    ctx.filter = filterString(st);
+    ctx.drawImage(src, dim.rect.x, dim.rect.y, dim.rect.w, dim.rect.h, -drawW/2, -drawH/2, drawW, drawH);
+    ctx.filter = 'none';
+    ctx.restore();
+
+    applySharpness(ctx, W, H, st.sharp);
+    drawFrame(ctx, W, H, st);
+    drawText(ctx, W, H, st);
+  }
+
+  // light unsharp-mask style edge pass, done on a copy of the canvas
+  function applySharpness(ctx, W, H, amount){
+    if(!amount) return;
+    var k = amount / 100;
+    try {
+      var copy = document.createElement('canvas');
+      copy.width = W; copy.height = H;
+      copy.getContext('2d').drawImage(ctx.canvas, 0, 0, W, H);
+      ctx.save();
+      ctx.globalCompositeOperation = 'overlay';
+      ctx.globalAlpha = Math.min(0.55, k * 0.9);
+      ctx.filter = 'blur(' + (0.6 + k * 1.6) + 'px) contrast(' + (1 + k) + ')';
+      ctx.drawImage(copy, 0, 0, W, H);
+      ctx.restore();
+    } catch(e){ /* ignore */ }
+  }
+
+  function drawFrame(ctx, W, H, st){
+    if(st.frame === 'none') return;
+    var m = Math.round(Math.min(W, H) * 0.028);
+    if(st.frame === 'white' || st.frame === 'black' || st.frame === 'gold'){
+      ctx.save();
+      var col = st.frame === 'white' ? '#ffffff' : (st.frame === 'black' ? '#101010' : '#d9b263');
+      ctx.strokeStyle = col;
+      ctx.lineWidth = m * 2;
+      ctx.strokeRect(m, m, W - m*2, H - m*2);
+      ctx.restore();
+    } else if(st.frame === 'polaroid'){
+      var side = Math.round(Math.min(W, H) * 0.055);
+      var bottom = Math.round(Math.min(W, H) * 0.2);
+      ctx.save();
+      ctx.fillStyle = '#f7f4ee';
+      ctx.fillRect(0, 0, W, side);
+      ctx.fillRect(0, 0, side, H);
+      ctx.fillRect(W - side, 0, side, H);
+      ctx.fillRect(0, H - bottom, W, bottom);
+      ctx.restore();
+    }
+  }
+
+  function drawText(ctx, W, H, st){
+    var txt = (st.text || '').trim();
+    if(!txt) return;
+    var size = Math.round(Math.min(W, H) * (st.textSize / 100));
+    var margin = Math.round(Math.min(W, H) * 0.08);
+    var y;
+    var band = (st.frame === 'polaroid') ? Math.round(Math.min(W, H) * 0.2) : 0;
+    if(st.textPos === 'top') y = margin + size;
+    else if(st.textPos === 'middle') y = H / 2;
+    else y = H - band - margin;
+    ctx.save();
+    ctx.font = '700 ' + size + 'px "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = st.textPos === 'middle' ? 'middle' : 'alphabetic';
+    ctx.fillStyle = st.textColor;
+    ctx.shadowColor = 'rgba(0,0,0,.55)';
+    ctx.shadowBlur = size * 0.25;
+    ctx.shadowOffsetY = size * 0.06;
+    var maxW = W - margin * 2;
+    var words = txt.split(/\s+/);
+    var lines = [], line = '';
+    for(var i=0;i<words.length;i++){
+      var test = line ? line + ' ' + words[i] : words[i];
+      if(ctx.measureText(test).width > maxW && line){ lines.push(line); line = words[i]; }
+      else line = test;
+    }
+    if(line) lines.push(line);
+    var lh = size * 1.25;
+    var startY = y - (lines.length - 1) * lh * (st.textPos === 'middle' ? 0.5 : (st.textPos === 'bottom' ? 1 : 0));
+    for(var j=0;j<lines.length;j++){
+      ctx.fillText(lines[j], W/2, startY + j * lh);
+    }
+    ctx.restore();
+  }
+
+  /* ---------------- preview ---------------- */
+  var renderQueued = false;
+  function renderPreview(){
+    if(!base) return;
+    if(renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(function(){
+      renderQueued = false;
+      var srcW = base.width, srcH = base.height;
+      var dim = outSize(srcW, srcH, s.ratio, s.rotate);
+      var maxSide = 1400;
+      var k = Math.min(1, maxSide / Math.max(dim.w, dim.h));
+      var W = Math.max(1, Math.round(dim.w * k));
+      var H = Math.max(1, Math.round(dim.h * k));
+      if(preview.width !== W || preview.height !== H){ preview.width = W; preview.height = H; }
+      if(holding){
+        // original, uncropped, unfiltered
+        var st0 = Object.assign({}, DEFAULTS, {ratio:0, rotate:s.rotate, flipH:s.flipH, flipV:s.flipV});
+        var d0 = outSize(srcW, srcH, 0, s.rotate);
+        preview.width = Math.round(d0.w * k); preview.height = Math.round(d0.h * k);
+        drawScene(pctx, base, srcW, srcH, st0, k);
+      } else {
+        drawScene(pctx, base, srcW, srcH, s, k);
+      }
+    });
+  }
+
+  /* ---------------- camera ---------------- */
+  var stream = null, facing = 'environment';
+  var video = $('camVideo');
+
+  function startCamera(){
+    stopCamera();
+    var constraints = { audio:false, video:{ facingMode:{ ideal: facing }, width:{ ideal:1920 }, height:{ ideal:1080 } } };
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      $('camHint').textContent = 'المتصفح ما يدعمش الكاميرا، اختار صورة من المعرض';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia(constraints).then(function(st){
+      stream = st;
+      video.srcObject = st;
+      video.play().catch(function(){});
+      $('camHint').textContent = 'وجّه الكاميرا واضغط الزر الأبيض';
+    }).catch(function(){
+      $('camHint').textContent = 'ما قدرناش نفتح الكاميرا. اسمح للمتصفح بالكاميرا أو اختار صورة من المعرض';
+    });
+  }
+  function stopCamera(){
+    if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+    video.srcObject = null;
+  }
+
+  function capture(){
+    if(!stream || !video.videoWidth){
+      toast('الكاميرا لسه ما فتحتش');
+      return;
+    }
+    var w = video.videoWidth, h = video.videoHeight;
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(video, 0, 0, w, h);
+    loadBase(c);
+  }
+
+  function loadBase(canvas){
+    base = canvas;
+    resetSettings();
+    show('editor');
+    renderPreview();
+  }
+
+  function loadFile(file){
+    if(!file) return;
+    if(!/^image\//.test(file.type)){ toast('اختار صورة من فضلك'); return; }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement('canvas');
+      var maxSide = 3200;
+      var k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      c.width = Math.round(img.naturalWidth * k);
+      c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      loadBase(c);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); toast('ما قدرناش نفتح الصورة'); };
+    img.src = url;
+  }
+
+  /* ---------------- export ---------------- */
+  function renderFull(){
+    var dim = outSize(base.width, base.height, s.ratio, s.rotate);
+    var c = document.createElement('canvas');
+    c.width = dim.w; c.height = dim.h;
+    drawScene(c.getContext('2d'), base, base.width, base.height, s, 1);
+    return c;
+  }
+
+  function fileName(){
+    var d = new Date();
+    function p(n){ return (n<10?'0':'') + n; }
+    return 'hasan-khaled-' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.jpg';
+  }
+
+  function save(){
+    if(!base){ return; }
+    var c = renderFull();
+    var done = function(blob){
+      if(!blob){ toast('ما قدرناش نحفظ الصورة'); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = fileName();
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      toast('الصورة اتحفظت في جهازك');
+    };
+    if(c.toBlob){ c.toBlob(done, 'image/jpeg', 0.92); }
+    else {
+      var data = c.toDataURL('image/jpeg', 0.92);
+      var a = document.createElement('a'); a.href = data; a.download = fileName(); a.click();
+      toast('الصورة اتحفظت في جهازك');
+    }
+  }
+
+  function share(){
+    if(!base){ return; }
+    var c = renderFull();
+    if(!c.toBlob){ save(); return; }
+    c.toBlob(function(blob){
+      if(!blob){ save(); return; }
+      var file = new File([blob], fileName(), {type:'image/jpeg'});
+      if(navigator.canShare && navigator.canShare({ files:[file] })){
+        navigator.share({ files:[file], title:'حسن خالد' }).catch(function(){});
+      } else {
+        toast('المشاركة مش متاحة هنا، احفظ الصورة وابعتاها');
+      }
+    }, 'image/jpeg', 0.92);
+  }
+
+  /* ---------------- UI wiring ---------------- */
+  function resetSettings(){
+    s = Object.assign({}, DEFAULTS);
+    syncControls();
+  }
+
+  function syncControls(){
+    $('bright').value = s.bright;   $('vBright').textContent = s.bright;
+    $('contrast').value = s.contrast; $('vContrast').textContent = s.contrast;
+    $('sat').value = s.sat;         $('vSat').textContent = s.sat;
+    $('warm').value = s.warm;       $('vWarm').textContent = s.warm;
+    $('sharp').value = s.sharp;     $('vSharp').textContent = s.sharp;
+    $('textInput').value = s.text;
+    $('textSize').value = s.textSize; $('vSize').textContent = s.textSize;
+    setOn('presetChips', 'data-preset', s.preset);
+    setOn('ratioChips', 'data-ratio', String(s.ratio));
+    setOn('frameChips', 'data-frame', s.frame);
+    setOn('posChips', 'data-pos', s.textPos);
+    setOn('colorSwatches', 'data-color', s.textColor);
+    var chips = $('presetChips').querySelectorAll('.chip');
+    for(var i=0;i<chips.length;i++){
+      chips[i].classList.toggle('on', chips[i].dataset.preset === s.preset);
+    }
+  }
+  function setOn(containerId, attr, value){
+    var nodes = $(containerId).querySelectorAll('[' + attr + ']');
+    for(var i=0;i<nodes.length;i++){
+      nodes[i].classList.toggle('on', nodes[i].getAttribute(attr) === value);
+    }
+  }
+
+  // presets
+  PRESETS.forEach(function(p){
+    var b = document.createElement('button');
+    b.className = 'chip' + (p.id === 'none' ? ' on' : '');
+    b.textContent = p.name;
+    b.dataset.preset = p.id;
+    b.addEventListener('click', function(){
+      s.preset = p.id;
+      // reset manual adjustments then apply the preset's own values
+      s.bright = 0; s.contrast = 0; s.sat = 0; s.warm = 0; s.sharp = 0;
+      var f = p.f || {};
+      if(f.bright !== undefined) s.bright = f.bright;
+      if(f.contrast !== undefined) s.contrast = f.contrast;
+      if(f.sat !== undefined) s.sat = f.sat;
+      if(f.warm !== undefined) s.warm = f.warm;
+      syncControls();
+      renderPreview();
+    });
+    $('presetChips').appendChild(b);
+  });
+
+  // tabs
+  var tabs = document.querySelectorAll('.tab');
+  for(var i=0;i<tabs.length;i++){
+    tabs[i].addEventListener('click', function(){
+      var name = this.dataset.pane;
+      for(var j=0;j<tabs.length;j++){ tabs[j].classList.toggle('on', tabs[j] === this); }
+      var panes = document.querySelectorAll('.pane');
+      for(var k=0;k<panes.length;k++){ panes[k].classList.toggle('on', panes[k].id === 'pane-' + name); }
+    });
+  }
+
+  // sliders
+  function bindSlider(id, key, labelId){
+    $(id).addEventListener('input', function(){
+      s[key] = parseInt(this.value, 10) || 0;
+      if(labelId) $(labelId).textContent = s[key];
+      s.preset = 'none';
+      setOn('presetChips', 'data-preset', 'none');
+      renderPreview();
+    });
+  }
+  bindSlider('bright', 'bright', 'vBright');
+  bindSlider('contrast', 'contrast', 'vContrast');
+  bindSlider('sat', 'sat', 'vSat');
+  bindSlider('warm', 'warm', 'vWarm');
+  bindSlider('sharp', 'sharp', 'vSharp');
+
+  // crop + rotate
+  var ratioChips = $('ratioChips').querySelectorAll('.chip');
+  for(var r=0;r<ratioChips.length;r++){
+    ratioChips[r].addEventListener('click', function(){
+      s.ratio = parseFloat(this.dataset.ratio);
+      setOn('ratioChips', 'data-ratio', this.dataset.ratio);
+      renderPreview();
+    });
+  }
+  $('rotL').addEventListener('click', function(){ s.rotate = (s.rotate + 270) % 360; renderPreview(); });
+  $('rotR').addEventListener('click', function(){ s.rotate = (s.rotate + 90) % 360; renderPreview(); });
+  $('flipH').addEventListener('click', function(){ s.flipH = !s.flipH; this.classList.toggle('on', s.flipH); renderPreview(); });
+  $('flipV').addEventListener('click', function(){ s.flipV = !s.flipV; this.classList.toggle('on', s.flipV); renderPreview(); });
+
+  // frames
+  var frameChips = $('frameChips').querySelectorAll('.chip');
+  for(var f=0;f<frameChips.length;f++){
+    frameChips[f].addEventListener('click', function(){
+      s.frame = this.dataset.frame;
+      setOn('frameChips', 'data-frame', s.frame);
+      renderPreview();
+    });
+  }
+
+  // text
+  $('textInput').addEventListener('input', function(){ s.text = this.value; renderPreview(); });
+  $('textSize').addEventListener('input', function(){
+    s.textSize = parseInt(this.value, 10);
+    $('vSize').textContent = s.textSize;
+    renderPreview();
+  });
+  var posChips = $('posChips').querySelectorAll('.chip');
+  for(var p=0;p<posChips.length;p++){
+    posChips[p].addEventListener('click', function(){
+      s.textPos = this.dataset.pos;
+      setOn('posChips', 'data-pos', s.textPos);
+      renderPreview();
+    });
+  }
+  var swatches = $('colorSwatches').querySelectorAll('.sw');
+  for(var w=0;w<swatches.length;w++){
+    swatches[w].addEventListener('click', function(){
+      s.textColor = this.dataset.color;
+      setOn('colorSwatches', 'data-color', s.textColor);
+      renderPreview();
+    });
+  }
+
+  // hold to compare
+  var holdBtn = $('holdBtn');
+  function holdOn(e){ e.preventDefault(); holding = true; renderPreview(); }
+  function holdOff(){ if(holding){ holding = false; renderPreview(); } }
+  holdBtn.addEventListener('pointerdown', holdOn);
+  holdBtn.addEventListener('pointerup', holdOff);
+  holdBtn.addEventListener('pointerleave', holdOff);
+  holdBtn.addEventListener('pointercancel', holdOff);
+
+  // navigation
+  $('startBtn').addEventListener('click', function(){ show('home'); });
+  $('openCam').addEventListener('click', function(){ show('camera'); startCamera(); });
+  $('openGallery').addEventListener('click', function(){ $('fileInput').click(); });
+  $('camClose').addEventListener('click', function(){ show('home'); });
+  $('camFlip').addEventListener('click', function(){ facing = (facing === 'environment') ? 'user' : 'environment'; startCamera(); });
+  $('shutter').addEventListener('click', capture);
+  $('camLibrary').addEventListener('click', function(){ $('fileInput').click(); });
+  $('camToEdit').addEventListener('click', function(){
+    if(base){ show('editor'); renderPreview(); } else { toast('صوّر صورة الأول أو اختار من المعرض'); }
+  });
+  $('edBack').addEventListener('click', function(){ show('home'); });
+  $('edReset').addEventListener('click', function(){ resetSettings(); renderPreview(); toast('رجعنا الصورة لأصلها'); });
+  $('saveBtn').addEventListener('click', save);
+  $('shareBtn').addEventListener('click', share);
+  $('fileInput').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    loadFile(f);
+    this.value = '';
+  });
+
+  // demo mode for previewing the editor without a camera: ?demo=1
+  if(/[?&]demo=1/.test(location.search)){
+    var dc = document.createElement('canvas');
+    dc.width = 1600; dc.height = 1200;
+    var g = dc.getContext('2d');
+    var sky = g.createLinearGradient(0, 0, 0, 1200);
+    sky.addColorStop(0, '#2b3a67'); sky.addColorStop(.55, '#8a5a7a'); sky.addColorStop(1, '#e8a25c');
+    g.fillStyle = sky; g.fillRect(0, 0, 1600, 1200);
+    g.fillStyle = '#f6e7c1'; g.beginPath(); g.arc(1180, 380, 90, 0, Math.PI*2); g.fill();
+    g.fillStyle = '#1b1730';
+    g.beginPath(); g.moveTo(0, 900); g.lineTo(420, 560); g.lineTo(760, 900); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(560, 900); g.lineTo(1020, 520); g.lineTo(1500, 900); g.closePath(); g.fill();
+    g.fillStyle = '#120f22'; g.fillRect(0, 880, 1600, 320);
+    base = dc;
+    show('editor');
+    renderPreview();
+    if(/[?&]screen=home/.test(location.search)) show('home');
+    var q = new URLSearchParams(location.search);
+    ['preset','ratio','frame','pos'].forEach(function(key){
+      var v = q.get(key);
+      if(v === null) return;
+      var attr = key === 'pos' ? 'data-pos' : ('data-' + key);
+      var el = document.querySelector('[' + attr + '="' + v + '"]');
+      if(el) el.click();
+    });
+    if(q.get('text')){ $('textInput').value = q.get('text'); $('textInput').dispatchEvent(new Event('input')); }
+  }
+})();
+</script>
+</body>
+</html>
