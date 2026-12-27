@@ -1,0 +1,23 @@
+{
+  "id": "/hasan-khaled/",
+  "name": "حسن خالد - تصوير وتعديل الصور",
+  "short_name": "حسن خالد",
+  "description": "برنامج حسن خالد للتصوير وتعديل الصور - إعداد وفكرة خديجة خالد",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0d0b12",
+  "theme_color": "#0d0b12",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "categories": ["photo", "utilities"],
+  "prefer_related_applications": false
+}
